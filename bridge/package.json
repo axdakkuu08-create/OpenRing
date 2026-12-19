@@ -1,0 +1,16 @@
+{
+  "name": "openring-buddy-bridge",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Local-only authenticated TLS bridge between Buddy and OpenRing Android",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "start:pair": "node src/server.mjs --pair",
+    "phone:status": "node src/cli.mjs phone.status"
+  },
+  "dependencies": {
+    "selfsigned": "5.5.0"
+  }
+}

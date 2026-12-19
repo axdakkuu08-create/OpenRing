@@ -52,7 +52,7 @@ Tools:
         shouldCancel: () -> Boolean = { false },
         onTurn: (ReActCoordinator.Turn) -> Unit = {},
         onStatus: (String) -> Unit = {},
-        onSensitiveToolConfirm: suspend (String, JsonObject) -> Boolean = { _, _ -> true },
+        onSensitiveToolConfirm: suspend (String, JsonObject) -> Boolean = { _, _ -> false },
     ): ReActCoordinator.RunResult {
         val governance = AgentGovernanceStore(context)
         val maxHist = governance.getChatHistoryTurns()

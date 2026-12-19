@@ -12,9 +12,7 @@ object RelayQrPayload {
     fun parse(raw: String): String? {
         val t = raw.trim()
         if (t.isEmpty()) return null
-        if (t.startsWith("ws://", ignoreCase = true) || t.startsWith("wss://", ignoreCase = true)) {
-            return t
-        }
+        if (isWsUrl(t)) return t
         val uri = Uri.parse(t)
         if (uri.scheme == "openring" && uri.host == "relay") {
             val u = uri.getQueryParameter("url")?.trim()
@@ -33,5 +31,5 @@ object RelayQrPayload {
     }
 
     private fun isWsUrl(s: String): Boolean =
-        s.startsWith("ws://", ignoreCase = true) || s.startsWith("wss://", ignoreCase = true)
+        s.startsWith("wss://", ignoreCase = true)
 }

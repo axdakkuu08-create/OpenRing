@@ -68,27 +68,32 @@ class ActionExecutor(private val service: AccessibilityService) {
         val clipboard = service.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
             ?: return ActionResult.Error(ErrorCode.ACTION_FAILED, "No ClipboardManager available")
         val oldClip = clipboard.primaryClip
-
-        val candidates = linkedSetOf<AccessibilityNodeInfo>()
-        candidates.add(seedNode)
-        findTrueEditableNode(seedNode)?.let { candidates.add(it) }
-        root.findFocus(AccessibilityNodeInfo.FOCUS_INPUT)?.let { focused ->
-            candidates.add(focused)
-            findTrueEditableNode(focused)?.let { candidates.add(it) }
-        }
-
-        var lastDetail = "No candidate nodes"
-        for (node in candidates) {
-            val r = tryInputOnNode(node, text, clipboard)
-            if (r.ok) {
-                oldClip?.let { clipboard.setPrimaryClip(it) }
-                return ActionResult.Ok
+        try {
+            val candidates = linkedSetOf<AccessibilityNodeInfo>()
+            candidates.add(seedNode)
+            findTrueEditableNode(seedNode)?.let { candidates.add(it) }
+            root.findFocus(AccessibilityNodeInfo.FOCUS_INPUT)?.let { focused ->
+                candidates.add(focused)
+                findTrueEditableNode(focused)?.let { candidates.add(it) }
             }
-            lastDetail = r.detail
-        }
 
-        oldClip?.let { clipboard.setPrimaryClip(it) }
-        return ActionResult.Error(ErrorCode.ACTION_FAILED, "Input blocked. $lastDetail")
+            var lastDetail = "No candidate nodes"
+            for (node in candidates) {
+                val result = tryInputOnNode(node, text, clipboard)
+                if (result.ok) return ActionResult.Ok
+                lastDetail = result.detail
+            }
+            return ActionResult.Error(ErrorCode.ACTION_FAILED, "Input blocked. $lastDetail")
+        } finally {
+            // Never leave text injected by OpenRing on the clipboard when it was empty before.
+            if (oldClip != null) {
+                clipboard.setPrimaryClip(oldClip)
+            } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                clipboard.clearPrimaryClip()
+            } else {
+                clipboard.setPrimaryClip(ClipData.newPlainText("", ""))
+            }
+        }
     }
 
     private data class InputAttemptResult(val ok: Boolean, val detail: String)

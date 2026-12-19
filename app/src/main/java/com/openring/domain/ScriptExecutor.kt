@@ -304,7 +304,7 @@ class ScriptExecutor(
                             shouldCancel = { RunCancellationRegistry.isCancelled(runSessionId) },
                             onTurn = { },
                             // Scheduled scripts run without a UI; never block on interactive tool approval.
-                            onSensitiveToolConfirm = { _, _ -> true },
+                            onSensitiveToolConfirm = { _, _ -> false },
                         )
                         success = true
                         break

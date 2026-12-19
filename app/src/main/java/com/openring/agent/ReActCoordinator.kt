@@ -70,7 +70,7 @@ class ReActCoordinator(
          * When governance is confirm-sensitive and the tool is high-risk, return false to deny
          * (model receives GOVERNANCE_DENIED). Chat UI should show a confirmation dialog.
          */
-        onSensitiveToolConfirm: suspend (String, JsonObject) -> Boolean = { _, _ -> true },
+        onSensitiveToolConfirm: suspend (String, JsonObject) -> Boolean = { _, _ -> false },
     ): RunResult {
         val tools = ToolSchemas.buildTools(context)
         val baseSystemPrompt = AiPromptStore(context).getSystemPrompt().takeIf { it.isNotBlank() }

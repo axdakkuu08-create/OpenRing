@@ -282,12 +282,12 @@ fun SettingsScreen(
                         Icon(Icons.Default.Cloud, contentDescription = null)
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                text = context.getString(R.string.settings_cloud_relay_title),
+                                text = "Buddy Bridge",
                                 style = MaterialTheme.typography.titleSmall,
                             )
                             Spacer(modifier = Modifier.height(Spacing.xs))
                             Text(
-                                text = context.getString(R.string.settings_cloud_relay_subtitle),
+                                text = "Secure local connection to Buddy over pinned TLS.",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )

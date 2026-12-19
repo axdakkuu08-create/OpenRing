@@ -22,7 +22,24 @@ object SensitiveFilter {
         "mnemonic",
         "private key",
         "私鑰",
-        "secret"
+        "secret",
+        "token",
+        "api key",
+        "apikey",
+        "credential",
+        "one-time code",
+        "verification code",
+        "otp",
+        "2fa",
+        "recovery code",
+        "security code",
+        "credit card",
+        "card number",
+        "cvv",
+        "cvc",
+        "account number",
+        "bank account",
+        "email address"
     )
 
     /**

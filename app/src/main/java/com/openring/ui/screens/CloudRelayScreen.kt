@@ -154,6 +154,10 @@ fun CloudRelayScreen(onBack: () -> Unit) {
     }
 
     fun startRelay() {
+        if (!OpenRingCloudRelayPrefs.isSecureRelayUrl(url)) {
+            Toast.makeText(context, "Use a secure wss:// URL. The legacy unauthenticated relay is disabled.", Toast.LENGTH_LONG).show()
+            return
+        }
         OpenRingCloudRelayPrefs.setRelayUrl(context, url)
         OpenRingCloudRelayPrefs.setRelayEnabled(context, true)
         ContextCompat.startForegroundService(

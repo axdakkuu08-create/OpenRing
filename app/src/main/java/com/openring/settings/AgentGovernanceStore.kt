@@ -10,7 +10,7 @@ class AgentGovernanceStore(context: Context) {
     private val prefs = context.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
 
     fun getAutomationMode(): String =
-        prefs.getString(KEY_AUTOMATION_MODE, MODE_AUTO)?.trim()?.lowercase().takeIf { it in MODES }
+        prefs.getString(KEY_AUTOMATION_MODE, MODE_CONFIRM)?.trim()?.lowercase().takeIf { it in MODES }
             ?: MODE_AUTO
 
     fun setAutomationMode(mode: String) {

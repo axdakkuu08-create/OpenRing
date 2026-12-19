@@ -191,6 +191,16 @@ class OpenRingCloudRelayService : Service() {
     }
 
     private suspend fun connectLoop() {
+        // The legacy relay protocol has no client authentication or pairing handshake.
+        // Keep it disabled until the authenticated Buddy bridge is implemented end-to-end.
+        if (OpenRingCloudRelayPrefs.isRelayEnabled(applicationContext)) {
+            OpenRingCloudRelayPrefs.setRelayEnabled(applicationContext, false)
+            OpenRingCloudRelayBridge.setFailed(
+                "Relay blocked: authenticated pairing is not implemented in this build."
+            )
+            stopSelf()
+            return
+        }
         while (scope.isActive) {
             if (!OpenRingCloudRelayPrefs.isRelayEnabled(applicationContext)) {
                 break

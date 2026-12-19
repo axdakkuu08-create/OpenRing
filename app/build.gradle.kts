@@ -13,6 +13,14 @@ configurations.configureEach {
     }
 }
 
+val releaseKeystorePath = providers.environmentVariable("OPENRING_KEYSTORE_PATH").orNull
+val releaseKeystorePassword = providers.environmentVariable("OPENRING_KEYSTORE_PASSWORD").orNull
+val releaseKeyAlias = providers.environmentVariable("OPENRING_KEY_ALIAS").orNull
+val releaseKeyPassword = providers.environmentVariable("OPENRING_KEY_PASSWORD").orNull
+val releaseSigningConfigured = listOf(
+    releaseKeystorePath, releaseKeystorePassword, releaseKeyAlias, releaseKeyPassword
+).all { !it.isNullOrBlank() }
+
 android {
     namespace = "com.openring"
     compileSdk = 36
@@ -37,8 +45,21 @@ android {
         checkReleaseBuilds = false
     }
 
+    signingConfigs {
+        create("release") {
+            if (releaseSigningConfigured) {
+                storeFile = file(releaseKeystorePath!!)
+                storePassword = releaseKeystorePassword!!
+                keyAlias = releaseKeyAlias!!
+                keyPassword = releaseKeyPassword!!
+            }
+        }
+    }
     buildTypes {
         release {
+            if (releaseSigningConfigured) {
+                signingConfig = signingConfigs.getByName("release")
+            }
             isMinifyEnabled = false
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
@@ -106,10 +127,21 @@ dependencies {
     // 改用支援 16KB page size 的 wrapper。
     implementation("wang.harlon.quickjs:wrapper-android:3.2.3")
 
+    testImplementation("junit:junit:4.13.2")
+
     // BYOK secure storage (MVP)
     implementation("androidx.security:security-crypto:1.1.0")
 
     // On-device GGUF inference (text); see https://github.com/CodeShipping/llama-kotlin-android
     // Newer architectures (e.g. Gemma 4) may require a release that bundles a recent llama.cpp; bump when available.
     implementation("org.codeshipping:llama-kotlin-android:0.1.3")
+}
+
+// A release artifact must never be produced unsigned. Debug builds remain available without secrets.
+tasks.matching { it.name in setOf("packageRelease", "assembleRelease", "bundleRelease") }.configureEach {
+    doFirst {
+        check(releaseSigningConfigured) {
+            "Release signing is required. Set OPENRING_KEYSTORE_PATH, OPENRING_KEYSTORE_PASSWORD, OPENRING_KEY_ALIAS, and OPENRING_KEY_PASSWORD."
+        }
+    }
 }
