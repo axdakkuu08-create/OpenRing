@@ -5,6 +5,7 @@ import android.app.AlarmManager
 import android.app.PendingIntent
 import android.content.Intent
 import android.os.Build
+import android.util.Log
 import androidx.work.ExistingWorkPolicy
 import androidx.work.OneTimeWorkRequest
 import androidx.work.OneTimeWorkRequestBuilder
@@ -97,8 +98,21 @@ class Scheduler(private val context: Context) {
         // 先取消同一個 PendingIntent，避免重複
         alarmManager.cancel(pendingIntent)
 
-        // setExactAndAllowWhileIdle 在 Doze 下也盡量準時（但仍可能受系統策略影響）
-        alarmManager.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerAt, pendingIntent)
+        // Android 12+ requires user-granted exact-alarm special access.
+        // Fall back to WorkManager rather than losing a saved schedule.
+        val canScheduleExact = Build.VERSION.SDK_INT < Build.VERSION_CODES.S ||
+            alarmManager.canScheduleExactAlarms()
+        if (!ExactAlarmPolicy.canUseExactAlarm(Build.VERSION.SDK_INT, canScheduleExact)) {
+            Log.w("OpenRing", "Exact alarm access unavailable; falling back to WorkManager for scriptId=$scriptId")
+            scheduleBattery(scriptId, schedule)
+            return
+        }
+        try {
+            alarmManager.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerAt, pendingIntent)
+        } catch (security: SecurityException) {
+            Log.w("OpenRing", "Exact alarm rejected; falling back to WorkManager for scriptId=$scriptId", security)
+            scheduleBattery(scriptId, schedule)
+        }
     }
 
     /**
