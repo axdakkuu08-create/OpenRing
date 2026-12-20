@@ -1,0 +1,23 @@
+name: Remove temporary OpenRing Limrun release
+on:
+  pull_request:
+    branches:
+      - main
+    paths:
+      - .github/workflows/cleanup-temporary-release.yml
+permissions:
+  contents: write
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Remove temporary public APK release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if gh release view limrun-test-20261220 >/dev/null 2>&1; then
+            gh release delete limrun-test-20261220 --cleanup-tag --yes
+            echo "Temporary public APK release and tag removed."
+          else
+            echo "Temporary release already absent."
+          fi
