@@ -1,3 +1,4 @@
+# CI trigger verification: this branch exists only to validate the Android build workflow.
 # Build debug APK and attach it as a workflow artifact (no signing secrets required).
 name: Android CI
 
