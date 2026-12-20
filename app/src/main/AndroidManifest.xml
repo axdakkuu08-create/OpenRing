@@ -21,6 +21,7 @@
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <!-- 精準排程（Android 12+ 會更嚴格；若無權限，仍可使用 battery mode） -->
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 
     <uses-feature
         android:name="android.hardware.camera"
@@ -112,6 +113,18 @@
         <receiver
             android:name=".receiver.ScriptAlarmReceiver"
             android:exported="false" />
+
+        <!-- Restore persisted schedules after reboot and wall-clock changes. -->
+        <receiver
+            android:name=".receiver.ScriptScheduleRestoreReceiver"
+            android:enabled="true"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+            </intent-filter>
+        </receiver>
 
         <receiver
             android:name=".receiver.AiRunControlReceiver"

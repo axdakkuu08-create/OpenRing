@@ -1,4 +1,4 @@
-# Build debug APK and attach it as a workflow artifact (no signing secrets required).
+# Build debug APK, run JVM tests, and publish a short-lived test asset for Limrun.
 name: Android CI
 
 on:
@@ -13,7 +13,7 @@ concurrency:
   cancel-in-progress: true
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -39,12 +39,26 @@ jobs:
       - name: Grant execute permission for gradlew
         run: chmod +x gradlew
 
+      - name: Run JVM unit tests
+        run: ./gradlew testDebugUnitTest --no-daemon
+
       - name: Build debug APK
         run: ./gradlew assembleDebug --no-daemon
 
-      - name: Upload debug APK
+      - name: Upload debug APK artifact
         uses: actions/upload-artifact@v7
         with:
           name: openring-debug-apk
           path: app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
+
+      - name: Publish temporary Limrun test APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="limrun-test-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          gh release create "$TAG" app/build/outputs/apk/debug/app-debug.apk \
+            --repo "$GITHUB_REPOSITORY" \
+            --prerelease \
+            --title "Temporary Limrun test build ${GITHUB_RUN_ID}" \
+            --notes "Temporary public debug APK for Limrun acceptance testing. Not a production release. Remove this prerelease after testing."

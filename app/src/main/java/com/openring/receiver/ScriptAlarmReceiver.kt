@@ -28,7 +28,13 @@ class ScriptAlarmReceiver : BroadcastReceiver() {
                 val script = db.scriptDao().getScriptById(scriptId) ?: return@launch
                 val schedule = ScriptStore(db.scriptDao()).parseSchedule(script.scheduleJson)
 
-                // 先續排，避免執行中發生例外導致漏排
+                // Ignore stale alarms after a user disables or deletes a schedule.
+                if (!schedule.enabled || schedule.type == "disabled") {
+                    scheduler.cancelScript(scriptId)
+                    return@launch
+                }
+
+                // Re-arm before running so a failed workflow does not break recurrence.
                 scheduler.scheduleScript(scriptId, schedule)
                 scheduler.runOnce(scriptId)
             } finally {

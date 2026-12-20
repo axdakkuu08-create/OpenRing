@@ -1,10 +1,13 @@
 package com.openring.worker
 
 import android.content.Context
+import android.app.AlarmManager
+import android.os.Build
 import android.util.Log
 import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
 import com.openring.data.db.OpenRingDatabase
+import com.openring.domain.ExactAlarmPolicy
 import com.openring.domain.ScriptExecutor
 import com.openring.domain.Scheduler
 
@@ -24,7 +27,12 @@ class ScriptScheduledWorker(
         val schedule = scriptStore.parseSchedule(script.scheduleJson)
         val shouldChainNext = schedule.enabled && when (schedule.type) {
             "daily", "hourly" -> true
-            "interval" -> schedule.mode != "exact" && schedule.mode != "always_on"
+            "interval" -> schedule.mode != "always_on" &&
+                (schedule.mode != "exact" || !ExactAlarmPolicy.canUseExactAlarm(
+                    Build.VERSION.SDK_INT,
+                    Build.VERSION.SDK_INT < Build.VERSION_CODES.S ||
+                        applicationContext.getSystemService(AlarmManager::class.java).canScheduleExactAlarms()
+                ))
             else -> false
         }
 
