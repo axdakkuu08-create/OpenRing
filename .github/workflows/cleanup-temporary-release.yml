@@ -15,8 +15,8 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          if gh release view limrun-test-20261220 >/dev/null 2>&1; then
-            gh release delete limrun-test-20261220 --cleanup-tag --yes
+          if gh release view limrun-test-20261220 --repo axdakkuu08-create/OpenRing >/dev/null 2>&1; then
+            gh release delete limrun-test-20261220 --repo axdakkuu08-create/OpenRing --cleanup-tag --yes
             echo "Temporary public APK release and tag removed."
           else
             echo "Temporary release already absent."
