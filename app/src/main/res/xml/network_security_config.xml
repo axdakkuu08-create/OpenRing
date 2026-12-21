@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<network-security-config>
+    <!-- All application traffic must use TLS; no cleartext exceptions are granted. -->
+    <base-config cleartextTrafficPermitted="false" />
+</network-security-config>
